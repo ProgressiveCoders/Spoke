@@ -39,15 +39,15 @@ export class OrgConfigBase extends React.Component {
 
   isAllSet() {
     const {
-      userName,
-      password,
+      clientId,
+      clientSecret,
       accountId,
       siteId,
       sipPeerId,
       applicationId
     } = this.props.config;
     return Boolean(
-      userName && password && accountId && siteId && sipPeerId && applicationId
+      clientId && clientSecret && accountId && siteId && sipPeerId && applicationId
     );
   }
 
@@ -89,9 +89,9 @@ export class OrgConfigBase extends React.Component {
   handleCloseDialog = () => this.setState({ dialogOpen: false });
 
   handleSubmitAuthForm = async () => {
-    const { password, dialogOpen, error, ...config } = this.state;
-    if (password !== "<Encrypted>") {
-      config.password = password;
+    const { clientSecret, dialogOpen, error, ...config } = this.state;
+    if (clientSecret !== "<Encrypted>") {
+      config.clientSecret = clientSecret;
     }
     let newError;
     this.handleCloseDialog();
@@ -124,11 +124,11 @@ export class OrgConfigBase extends React.Component {
         .string()
         .nullable()
         .max(64),
-      userName: yup
+      clientId: yup
         .string()
         .nullable()
         .max(64),
-      password: yup
+      clientSecret: yup
         .string()
         .nullable()
         .max(64),
@@ -168,15 +168,15 @@ export class OrgConfigBase extends React.Component {
                   </TableRow>
                   <TableRow>
                     <TableCell>
-                      <b>Username</b>
+                      <b>Client ID</b>
                     </TableCell>
-                    <TableCell>{this.props.config.userName}</TableCell>
+                    <TableCell>{this.props.config.clientId}</TableCell>
                   </TableRow>
                   <TableRow>
                     <TableCell>
-                      <b>Password</b>
+                      <b>Client Secret</b>
                     </TableCell>
-                    <TableCell>{this.props.config.password}</TableCell>
+                    <TableCell>{this.props.config.clientSecret}</TableCell>
                   </TableRow>
                   {this.props.config.siteId && (
                     <TableRow>
@@ -238,14 +238,14 @@ export class OrgConfigBase extends React.Component {
               />
               <Form.Field
                 as={GSTextField}
-                label="Username (for API, probably an email address)"
-                name="userName"
+                label="Client ID (for API)"
+                name="clientId"
                 fullWidth
               />
               <Form.Field
                 as={GSTextField}
-                label="Password"
-                name="password"
+                label="Client Secret"
+                name="clientSecret"
                 fullWidth
               />
               <div>
