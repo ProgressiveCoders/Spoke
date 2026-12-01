@@ -44,6 +44,6 @@ For setting up a development environment with Bandwidth, first read [this sectio
 ## Spoke Instructions
 
 1. Navigate to the admin settings page of an organization.
-2. Under the "Bandwidth Config" section, enter your Bandwidth account ID, API username, and API password. The API user must have the `Configuration` role in Bandwidth.
+2. Under the "Bandwidth Config" section, enter your Bandwidth account ID, Client ID, and Client Secret. The API credential must have the `Configuration` role in Bandwidth.
 3. In the Advanced tab, fill out the sub-account, location, and application IDs.
 4. Click the "SAVE CREDENTIALS" button.

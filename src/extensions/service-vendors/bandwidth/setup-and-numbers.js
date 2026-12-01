@@ -12,13 +12,13 @@ import { getMessageServiceConfig } from "../service_map";
 
 export async function getNumbersClient(organization, options) {
   let config;
-  let password;
+  let clientSecret;
   if (options && options.serviceConfig) {
     config = options.serviceConfig;
     console.log("bandwidth.getNumbersClient.serviceConfig", config);
-    password = await getSecret(
-      "bandwidthPassword",
-      config.password,
+    clientSecret = await getSecret(
+      "bandwidthClientSecret",
+      config.clientSecret,
       organization
     );
   } else {
@@ -30,14 +30,10 @@ export async function getNumbersClient(organization, options) {
       config.userName,
       config.accountId
     );
-    password = config.password;
+    clientSecret = config.clientSecret;
   }
 
-  const client = new BandwidthNumbers.Client({
-    userName: config.userName,
-    password: password,
-    accountId: config.accountId
-  });
+  const client = new BandwidthNumbers.Client(config.accountId, null, null, config.clientId, clientSecret);
   return { client, config };
 }
 
@@ -54,34 +50,34 @@ export const getServiceConfig = async (
   organization,
   options = {}
 ) => {
-  // serviceConfig should have username, password, applicationId, and accountId
+  // serviceConfig should have clientId, clientSecret, applicationId, and accountId
   const {
     restrictToOrgFeatures = false,
     obscureSensitiveInformation = true
   } = options;
-  let password;
+  let clientSecret;
   if (serviceConfig) {
-    if (serviceConfig.password) {
-      password = obscureSensitiveInformation
+    if (serviceConfig.clientSecret) {
+      clientSecret = obscureSensitiveInformation
         ? "<Encrypted>"
         : /// TODO: checkout args order here for getSecret?  also will this be redundant to call in getNumbersClient?
           /// then conflicts with saving-initial vs. load
           await getSecret(
-            "bandwidthPassword",
-            serviceConfig.password,
+            "bandwidthClientSecret",
+            serviceConfig.clientSecret,
             organization
           );
     } else {
-      password = obscureSensitiveInformation
+      clientSecret = obscureSensitiveInformation
         ? "<Hidden>"
-        : serviceConfig.password;
+        : serviceConfig.clientSecret;
     }
   }
   // FUTURE: should it be possible for a universal setting?  maybe
   const serviceManagers = getConfig("SERVICE_MANAGERS", organization) || "";
   return {
     ...serviceConfig,
-    password,
+    clientSecret,
     serviceManagerNumPicker: /numpicker/.test(serviceManagers),
     serviceManagerSticky: /sticky-sender/.test(serviceManagers)
   };
@@ -91,8 +87,8 @@ export async function fullyConfigured(organization) {
   const config = await getMessageServiceConfig("bandwidth", organization);
   const serviceManagers = getConfig("SERVICE_MANAGERS", organization) || "";
   if (
-    !config.password ||
-    !config.userName ||
+    !config.clientSecret ||
+    !config.clientId ||
     !config.accountId ||
     !config.applicationId ||
     // serviceManagers tests purposefully avoid looking for delimeters,
@@ -108,11 +104,11 @@ export async function fullyConfigured(organization) {
 export async function updateConfig(oldConfig, config, organization) {
   // console.log('bandwidth.updateConfig', oldConfig, config, organization);
   let changes = { ...config };
-  if (config.password) {
-    changes.password = await convertSecret(
-      "bandwdithPassword",
+  if (config.clientSecret) {
+    changes.clientSecret = await convertSecret(
+      "bandwdithClientSecret",
       organization,
-      config.password
+      config.clientSecret
     );
   }
   const finalConfig = {

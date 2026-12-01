@@ -35,8 +35,8 @@ export function errorDescription(errorCode) {
 
 export async function getBandwidthController(organization, config) {
   const client = new Configuration({
-    username: config.userName,
-    password: config.password
+    clientId: config.clientId,
+    clientSecret: config.clientSecret
   });
   return new MessagesApi(client);
 }
